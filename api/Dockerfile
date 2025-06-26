@@ -5,7 +5,7 @@ RUN yarn add copyfiles
 RUN yarn install
 COPY . .
 RUN yarn build
-EXPOSE 5050
+EXPOSE 5001
 
 RUN ["chmod", "+x", "./entrypoint.sh"]
 ENTRYPOINT [ "sh", "./entrypoint.sh" ]
