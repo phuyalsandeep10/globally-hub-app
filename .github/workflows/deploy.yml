@@ -52,7 +52,7 @@ jobs:
           port: ${{ secrets.EC2_PORT}}
           script: |
             # Log in to AWS ECR on the EC2 instance
-            aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 879602785537.dkr.ecr.us-east-1.amazonaws.com
+            aws ecr get-login-password --region us-east-1 | sudo docker login --username AWS --password-stdin 879602785537.dkr.ecr.us-east-1.amazonaws.com
 
             # Pull the latest image
             sudo docker pull 879602785537.dkr.ecr.us-east-1.amazonaws.com/fullstack-repo:latest
@@ -62,4 +62,4 @@ jobs:
             sudo docker rm frontend || true
             
             # Run the new container
-            sudo docker run -d --name frontend -p 3000:80 879602785537.dkr.ecr.us-east-1.amazonaws.com/fullstack-repo:latest
+            sudo docker run -d --name frontend -p 3000:3000 879602785537.dkr.ecr.us-east-1.amazonaws.com/fullstack-repo:latest
