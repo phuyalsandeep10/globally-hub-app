@@ -1,8 +1,25 @@
-# DoctorOnCall Frontend — Application Repository
+# globally-hub-app — Application Repository
 
-Frontend React application for **DoctorOnCall**, containerized with Nginx and deployed via GitHub Actions + AWS ECR + Argo CD GitOps.
+Frontend React application for **DoctorOnCall**, containerized with Nginx and deployed via GitHub Actions → AWS ECR → Argo CD GitOps.
 
-> All backend code (`./api`) has been removed as part of the frontend-only DevOps deployment setup.
+---
+
+## Live Access URLs (Local)
+
+| Service | URL | Username | Password |
+| :--- | :--- | :--- | :--- |
+| **Frontend** (Docker Compose) | http://localhost:3001 | — | — |
+| **Frontend Staging** (Kubernetes) | http://staging.localhost | — | — |
+| **Frontend Production** (Kubernetes) | http://prod.localhost | — | — |
+| **ArgoCD UI** | http://localhost:30080 | `admin` | `E1fRDk6L1Oqg0wb-` |
+| **Grafana** | http://localhost:30300 | `admin` | `changeme123` |
+| **Prometheus** | http://localhost:9090 | — | — |
+| **AlertManager** | http://localhost:9093 | — | — |
+
+> Add this line to `/etc/hosts` to open staging/prod in browser:
+> ```
+> 127.0.0.1  staging.localhost prod.localhost grafana.doctor-on-call.com
+> ```
 
 ---
 
@@ -15,27 +32,25 @@ Frontend React application for **DoctorOnCall**, containerized with Nginx and de
 
 ---
 
-## GitHub Environments Setup (Identical Variable & Secret Names)
+## GitHub Environments Setup
 
-Create two GitHub Environments under **Settings → Environments**:
-1. `staging`
-2. `production`
+Create two GitHub Environments under **Settings → Environments**: `staging` and `production`.
 
-Configure the **exact same variable and secret names** in both environments:
+Use the **exact same variable and secret names** in both environments:
 
 ### Environment Secrets
-| Secret Name | Value |
+| Secret Name | Description |
 | :--- | :--- |
 | `AWS_ACCESS_KEY_ID` | IAM user access key with ECR push permissions |
 | `AWS_SECRET_ACCESS_KEY` | IAM user secret key |
-| `GITOPS_PAT` | GitHub Personal Access Token (`repo` scope) to push to the GitOps repo |
+| `GITOPS_PAT` | GitHub PAT (`repo` scope) to push to the GitOps repo |
 
 ### Environment Variables
 | Variable Name | `staging` Value | `production` Value |
 | :--- | :--- | :--- |
 | `AWS_REGION` | `us-east-1` | `us-east-1` |
 | `ECR_REPOSITORY` | `doctoroncall-frontend` | `doctoroncall-frontend` |
-| `GITOPS_REPO` | `<github-user>/doctoroncall-gitops` | `<github-user>/doctoroncall-gitops` |
+| `GITOPS_REPO` | `phuyalsandeep10/globally-hub-gitops` | `phuyalsandeep10/globally-hub-gitops` |
 | `GITOPS_BRANCH` | `main` | `main` |
 | `GITOPS_VALUES_FILE` | `environments/staging/app/values.yaml` | `environments/prod/app/values.yaml` |
 | `REACT_APP_API_BASE_URL` | `/api/v1` | `/api/v1` |
@@ -44,26 +59,54 @@ Configure the **exact same variable and secret names** in both environments:
 
 ## Local Run
 
-### 1. Run with Node / Yarn
+### Option 1 — Node / Yarn (development)
 ```bash
 yarn install
 yarn start
 ```
-Open `http://localhost:3000`.
+Open http://localhost:3000
 
-### 2. Run Production Container via Docker Compose
+### Option 2 — Docker Compose (production container)
 ```bash
 docker compose up --build
 ```
-Open:
-- App: `http://localhost:3000`
-- Health endpoint: `http://localhost:3000/healthz`
+Open http://localhost:3001
+
+### Option 3 — Restore Kubernetes port-forwards (after reboot)
+```bash
+bash port-forward.sh
+```
 
 ---
 
-## Container Endpoints & Logging
+## CI/CD Pipeline Flow
 
-- **Port:** `8080` (runs as non-root `nginx` user)
-- **Healthcheck:** `GET /healthz` → `{"status":"ok","service":"doctoroncall-frontend"}`
-- **Nginx Stub Status:** `GET /nginx_status` (internal cluster/localhost access)
-- **Logs:** Structured JSON access logs and warning+ error logs written to both `/dev/stdout` & `/dev/stderr` and `/var/log/nginx/{access,error}.log`.
+```
+Git push (staging/develop/prod/main)
+        │
+        ▼
+GitHub Actions (.github/workflows/ci-cd.yml)
+  1. resolve-environment  → detect branch, map to staging/production
+  2. build-and-push       → build Docker image, push to AWS ECR
+  3. update-gitops        → update image tag in globally-hub-gitops repo
+        │
+        ▼
+Argo CD detects GitOps change → auto-syncs to Kubernetes
+```
+
+---
+
+## Container Details
+
+- **Port:** `8080` (non-root `nginx` user)
+- **Health:** `GET /healthz` → `{"status":"ok","service":"doctoroncall-frontend"}`
+- **Logs:** JSON structured logs to `/dev/stdout` and `/var/log/nginx/`
+
+---
+
+## Related Repositories
+
+| Repository | URL |
+| :--- | :--- |
+| Infrastructure (Terraform + Ansible + Helm) | https://github.com/phuyalsandeep10/globally-hub-infra |
+| GitOps (Argo CD + environment values) | https://github.com/phuyalsandeep10/globally-hub-gitops |
