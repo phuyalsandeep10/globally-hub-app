@@ -1,10 +1,7 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
-
 # dependencies
 /node_modules
 /.pnp
 .pnp.js
-api/logs/winston
 
 # testing
 /coverage
@@ -21,3 +18,7 @@ api/logs/winston
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Separate Git repositories kept locally for convenience
+infrastructure-repo/
+gitops-repo/

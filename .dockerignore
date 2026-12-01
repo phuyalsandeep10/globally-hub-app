@@ -1,4 +1,10 @@
 /node_modules
 /.pnp
 .pnp.js
-api/logs/winston
+/build
+/coverage
+.git
+.github
+.DS_Store
+infrastructure-repo
+gitops-repo

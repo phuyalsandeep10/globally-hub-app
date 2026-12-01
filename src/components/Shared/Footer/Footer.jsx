@@ -3,8 +3,11 @@ import './Footer.css';
 import logo from '../../../images/logo.png';
 import { Link } from 'react-router-dom';
 import { FaAngleDoubleRight } from "react-icons/fa";
+import { getAppEnv, getAppVersion } from '../../../helpers/config/envConfig';
 
 const Footer = () => {
+	const appEnv = getAppEnv();
+	const appVersion = getAppVersion();
 	return (
 		<footer className="footer position-relative">
 			<div className="footer-top">
@@ -80,7 +83,7 @@ const Footer = () => {
 								<div className="copyright-text">
 									<p className="mb-0"><a href="templateshub.net">
 										<div className="copyRight text-center">
-											<p>Copyright {(new Date()).getFullYear()} All Rights Reserved</p>
+											<p>Copyright {(new Date()).getFullYear()} All Rights Reserved | Env: <strong>{appEnv}</strong> ({appVersion})</p>
 										</div></a></p>
 								</div>
 							</div>
