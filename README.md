@@ -39,6 +39,7 @@ Go to **Settings → Environments** and create two environments: `staging` and `
 Use the **exact same** secret and variable names in both:
 
 ### Secrets
+
 | Name | Description |
 | :--- | :--- |
 | `AWS_ACCESS_KEY_ID` | IAM user access key with ECR push permissions |
@@ -46,6 +47,7 @@ Use the **exact same** secret and variable names in both:
 | `GITOPS_PAT` | GitHub PAT (`repo` scope) to push to globally-hub-gitops |
 
 ### Variables
+
 | Name | `staging` | `production` |
 | :--- | :--- | :--- |
 | `AWS_REGION` | `us-east-1` | `us-east-1` |
