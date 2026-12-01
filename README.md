@@ -1,6 +1,6 @@
-# globally-hub-app — Application Repository
+# globally-hub-app
 
-Frontend React application for **DoctorOnCall**, containerized with Nginx and deployed via GitHub Actions → AWS ECR → Argo CD GitOps.
+> **Application Repository** — React frontend, Dockerized with Nginx, deployed via GitHub Actions → AWS ECR → Argo CD GitOps.
 
 ---
 
@@ -16,7 +16,7 @@ Frontend React application for **DoctorOnCall**, containerized with Nginx and de
 | **Prometheus** | http://localhost:9090 | — | — |
 | **AlertManager** | http://localhost:9093 | — | — |
 
-> Add this line to `/etc/hosts` to open staging/prod in browser:
+> **Note:** Add this line to `/etc/hosts` so staging/prod open directly in your browser:
 > ```
 > 127.0.0.1  staging.localhost prod.localhost grafana.doctor-on-call.com
 > ```
@@ -25,7 +25,7 @@ Frontend React application for **DoctorOnCall**, containerized with Nginx and de
 
 ## Branch & Environment Mapping
 
-| Git Branch | GitHub Environment | Kubernetes Namespace | Image Tag Format |
+| Git Branch | GitHub Environment | Kubernetes Namespace | Image Tag |
 | :--- | :--- | :--- | :--- |
 | `staging` / `develop` | `staging` | `staging` | `staging-<short-sha>` |
 | `prod` / `main` | `production` | `production` | `prod-<short-sha>` |
@@ -34,19 +34,19 @@ Frontend React application for **DoctorOnCall**, containerized with Nginx and de
 
 ## GitHub Environments Setup
 
-Create two GitHub Environments under **Settings → Environments**: `staging` and `production`.
+Go to **Settings → Environments** and create two environments: `staging` and `production`.
 
-Use the **exact same variable and secret names** in both environments:
+Use the **exact same** secret and variable names in both:
 
-### Environment Secrets
-| Secret Name | Description |
+### Secrets
+| Name | Description |
 | :--- | :--- |
 | `AWS_ACCESS_KEY_ID` | IAM user access key with ECR push permissions |
 | `AWS_SECRET_ACCESS_KEY` | IAM user secret key |
-| `GITOPS_PAT` | GitHub PAT (`repo` scope) to push to the GitOps repo |
+| `GITOPS_PAT` | GitHub PAT (`repo` scope) to push to globally-hub-gitops |
 
-### Environment Variables
-| Variable Name | `staging` Value | `production` Value |
+### Variables
+| Name | `staging` | `production` |
 | :--- | :--- | :--- |
 | `AWS_REGION` | `us-east-1` | `us-east-1` |
 | `ECR_REPOSITORY` | `doctoroncall-frontend` | `doctoroncall-frontend` |
@@ -59,48 +59,48 @@ Use the **exact same variable and secret names** in both environments:
 
 ## Local Run
 
-### Option 1 — Node / Yarn (development)
+### Option 1 — Node / Yarn
 ```bash
 yarn install
 yarn start
 ```
-Open http://localhost:3000
+Opens at http://localhost:3000
 
-### Option 2 — Docker Compose (production container)
+### Option 2 — Docker Compose
 ```bash
 docker compose up --build
 ```
-Open http://localhost:3001
+Opens at http://localhost:3001
 
-### Option 3 — Restore Kubernetes port-forwards (after reboot)
+### Option 3 — Restore port-forwards after reboot
 ```bash
 bash port-forward.sh
 ```
 
 ---
 
-## CI/CD Pipeline Flow
+## CI/CD Pipeline
 
 ```
-Git push (staging/develop/prod/main)
-        │
-        ▼
-GitHub Actions (.github/workflows/ci-cd.yml)
-  1. resolve-environment  → detect branch, map to staging/production
-  2. build-and-push       → build Docker image, push to AWS ECR
-  3. update-gitops        → update image tag in globally-hub-gitops repo
-        │
-        ▼
-Argo CD detects GitOps change → auto-syncs to Kubernetes
+Git push  →  GitHub Actions (.github/workflows/ci-cd.yml)
+                │
+                ├─ 1. resolve-environment   detect branch → staging / production
+                ├─ 2. build-and-push        build Docker image, push to AWS ECR
+                └─ 3. update-gitops         update image tag in globally-hub-gitops
+                                                    │
+                                                    ▼
+                                        Argo CD auto-syncs to Kubernetes
 ```
 
 ---
 
-## Container Details
+## Container
 
-- **Port:** `8080` (non-root `nginx` user)
-- **Health:** `GET /healthz` → `{"status":"ok","service":"doctoroncall-frontend"}`
-- **Logs:** JSON structured logs to `/dev/stdout` and `/var/log/nginx/`
+| Property | Value |
+| :--- | :--- |
+| Port | `8080` (non-root `nginx` user) |
+| Health check | `GET /healthz` → `{"status":"ok","service":"doctoroncall-frontend"}` |
+| Logs | JSON structured → `/dev/stdout` + `/var/log/nginx/` |
 
 ---
 
