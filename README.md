@@ -112,3 +112,23 @@ Git push  →  GitHub Actions (.github/workflows/ci-cd.yml)
 | :--- | :--- |
 | Infrastructure (Terraform + Ansible + Helm) | https://github.com/phuyalsandeep10/globally-hub-infra |
 | GitOps (Argo CD + environment values) | https://github.com/phuyalsandeep10/globally-hub-gitops |
+
+---
+
+## Screenshots
+
+### 1. DoctorOnCall Frontend Application — http://localhost:3001
+![DoctorOnCall Frontend](docs/screenshots/01-frontend-localhost-3001.jpg)
+
+### 2. Argo CD Applications Dashboard — http://localhost:30080
+![Argo CD Applications](docs/screenshots/02-argocd-localhost-30080.jpg)
+
+### 3. Prometheus Metrics & Targets (`up`) — http://localhost:9090
+![Prometheus Metrics](docs/screenshots/03-prometheus-localhost-9090.jpg)
+
+### 4. Alertmanager — http://localhost:9093
+![Alertmanager](docs/screenshots/04-alertmanager-localhost-9093.png)
+
+### 5. Grafana Dashboard (Kubernetes / Pods) — http://localhost:30300
+![Grafana Dashboard](docs/screenshots/05-grafana-localhost-30300.jpg)
+
